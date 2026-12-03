@@ -340,7 +340,12 @@ html, body.jx-export {
 .jx-content img {
   display: block;
   max-width: 100%;
+  /* 单图连同图注不超出一页正文区，过高时等比例缩小。
+     225mm 在快照预设下仍会被 Paged.js 判为无法安放而丢到页外，
+     180mm 留足页首/页尾余量，实测可稳定落页 */
+  max-height: 180mm;
   height: auto;
+  object-fit: contain;
   margin: 1.3em auto;
   border-radius: 4px;
   break-inside: avoid-page;
@@ -349,6 +354,32 @@ html, body.jx-export {
 .jx-content .image-embed img,
 .jx-content p .internal-embed img {
   margin: 1.3em auto;
+}
+
+/* 导出时每张原文图片独立成块，避免 Paged.js 复制整段造成重复。
+   这里不能写 break-inside:avoid——GIF 关键帧组可能高过一页，
+   强制整块不拆会被分页引擎复制；图片本身和图注各自避免拆分即可 */
+.jx-content .jx-image-block {
+  break-inside: auto;
+  page-break-inside: auto;
+}
+
+/* GIF 关键帧组：整组可跨页，单帧与图注保持完整 */
+.jx-content .jx-gif-frames {
+  margin: 1.3em 0;
+}
+.jx-content .jx-gif-frames .jx-gif-frame {
+  margin: 0 0 1em;
+  break-inside: avoid-page;
+  page-break-inside: avoid;
+}
+.jx-content .jx-gif-frames .jx-gif-frame img {
+  margin: 0 auto 0.35em;
+}
+.jx-content .jx-gif-frames figcaption {
+  text-align: center;
+  font-size: 0.82em;
+  color: #6f7378;
 }
 .jx-content svg {
   max-width: 100%;

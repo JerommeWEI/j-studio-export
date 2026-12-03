@@ -1,7 +1,7 @@
 {
   "id": "j-studio-export",
   "name": "PDF-export",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "minAppVersion": "1.4.0",
   "description": "Beautiful A4 PDF export: Paged.js pagination, cover, TOC with real page numbers, headers, and three typesetting presets (Formal Report / Snapshot / Compact Print).",
   "author": "JerommeWEI",

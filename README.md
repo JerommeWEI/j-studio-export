@@ -105,6 +105,15 @@ No build step: `main.js` is plain JavaScript. While developing, edit `presets/*.
 
 ## Changelog
 
+### v0.5.0
+
+- **No silent missing images**: every source image reference is tracked; missing files, decode failures, invisible or clipped images are reported by name and the PDF export is aborted
+- **Print only after pagination completes**: no more “print current progress” partial PDFs; temp files use an isolated directory and are cleaned up
+- **GIFs become key frames in PDF**: first/middle/last by default (configurable 1–4 percentage positions), captioned “original GIF frame n/m”; BMPs are converted to PNG
+- **Companion animated HTML**: with GIFs present, `<name>-animation.html` is written next to the PDF and keeps the full animation (can be disabled in settings)
+- **Pagination protection for consecutive images**: image-only paragraphs become independent blocks so Paged.js cannot duplicate a split paragraph; images cap at 225 mm height and GIF frame groups may break between frames
+- **Half-size exported HTML**: the image manifest no longer serializes base64 data twice
+
 ### v0.4.1
 
 - **Bilingual README**: English (`README.md`) and Chinese (`README.zh-CN.md`) with a language switcher at the top
@@ -199,6 +208,8 @@ node pdf-check.js report     # PDF text assertions
 - Code blocks use Cascadia Code / Consolas (preview icon fonts are not for code)
 - Frosted glass is not real on paper; the Snapshot preset translates it into equivalent print typesetting
 - Audio / video / iframe embeds are not included in PDFs
+- GIFs become key-frame groups in PDFs (first/middle/last, configurable); the full animation is written to `<name>-animation.html`
+- Single images cap at 180 mm height and scale down proportionally, so Paged.js cannot push a whole image off the page and lose it
 - A few CJK characters may copy as radical variants (Chromium + Source Han CMap quirk; rendering is fine)
 - If silent print is unavailable, falls back to “export self-contained HTML + browser `Ctrl+P` guidance”
 
