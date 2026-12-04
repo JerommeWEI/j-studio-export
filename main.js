@@ -269,6 +269,26 @@ function imageElements(host) {
   );
 }
 
+/* 导出副本专用：独立成行的图片前补空行并去掉行首缩进。
+   Obsidian 会把紧跟列表项的图片并进 <li>，Paged.js 分页时会把整块
+   挤到页外；补空行后图片成为独立段落，再由 normalizeImageParagraphs
+   拆成图片块。只改导出用的 Markdown，不写回笔记。 */
+function ensureBlankBeforeStandaloneImages(md) {
+  const out = [];
+  for (const line of md.split(/\r?\n/)) {
+    const standalone =
+      /^\s*!\[\[[^\]]+\]\]\s*$/.test(line) ||
+      /^\s*!\[[^\]]*\]\([^)]+\)\s*$/.test(line);
+    if (!standalone) {
+      out.push(line);
+      continue;
+    }
+    if (out.length && out[out.length - 1].trim() !== '') out.push('');
+    out.push(line.trim());
+  }
+  return out.join('\n');
+}
+
 function sourcePath(src, basePath = '') {
   if (!/^(?:app|file):\/\//i.test(src)) return null;
   try {
@@ -623,6 +643,7 @@ module.exports = class JStudioExportPlugin extends Plugin {
 
   async renderNote(file) {
     const raw = await this.app.vault.read(file);
+    const renderMd = ensureBlankBeforeStandaloneImages(raw);
     const component = new Component();
     component.load();
 
@@ -636,7 +657,7 @@ module.exports = class JStudioExportPlugin extends Plugin {
     try {
       await MarkdownRenderer.render(
         this.app,
-        raw,
+        renderMd,
         host,
         file.path,
         component

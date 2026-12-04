@@ -105,6 +105,11 @@ No build step: `main.js` is plain JavaScript. While developing, edit `presets/*.
 
 ## Changelog
 
+### v0.5.1
+
+- **Fix images directly after list items being pushed off the page**: the export copy inserts a blank line before standalone image lines and removes their indentation, so Obsidian no longer folds them into `<li>` where Paged.js cannot place them; the source note is untouched
+- Verified on the 214S spectral-reconstruction note: 9 images, 8-page PDF, all 9 image objects present
+
 ### v0.5.0
 
 - **No silent missing images**: every source image reference is tracked; missing files, decode failures, invisible or clipped images are reported by name and the PDF export is aborted
