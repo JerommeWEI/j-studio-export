@@ -3,7 +3,7 @@
 [English](README.md) | **中文**
 
 > **仓库**：https://github.com/JerommeWEI/j-studio-export  
-> **版本**：v0.4.1 · **作者**：[JerommeWEI](https://github.com/JerommeWEI)  
+> **版本**：v0.5.1 · **作者**：[JerommeWEI](https://github.com/JerommeWEI)  
 > **平台**：桌面端 Obsidian（`isDesktopOnly`）
 
 把 Obsidian 笔记一键导出为**正式、可打印、可交付**的 A4 PDF：封面、目录（真实页码）、页眉、页脚页码、优雅分页——而不是内置导出那种「分页破碎、排版走样、没有文档感」的结果。

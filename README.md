@@ -3,7 +3,7 @@
 **English** | [中文](README.zh-CN.md)
 
 > **Repository**: https://github.com/JerommeWEI/j-studio-export  
-> **Version**: v0.4.1 · **Author**: [JerommeWEI](https://github.com/JerommeWEI)  
+> **Version**: v0.5.1 · **Author**: [JerommeWEI](https://github.com/JerommeWEI)  
 > **Platform**: Desktop Obsidian (`isDesktopOnly`)
 
 Export any Obsidian note as a **formal, printable, deliverable** A4 PDF — with cover, table of contents (real page numbers), running headers, footer page numbers, and elegant pagination. Not the built-in export that breaks pages, warps styles, and feels unfinished.
