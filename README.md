@@ -3,7 +3,7 @@
 **English** | [中文](README.zh-CN.md)
 
 > **Repository**: https://github.com/JerommeWEI/j-studio-export  
-> **Version**: v0.5.1 · **Author**: [JerommeWEI](https://github.com/JerommeWEI)  
+> **Version**: v0.5.2 · **Author**: [JerommeWEI](https://github.com/JerommeWEI)  
 > **Platform**: Desktop Obsidian (`isDesktopOnly`)
 
 Export any Obsidian note as a **formal, printable, deliverable** A4 PDF — with cover, table of contents (real page numbers), running headers, footer page numbers, and elegant pagination. Not the built-in export that breaks pages, warps styles, and feels unfinished.
@@ -104,6 +104,11 @@ No build step: `main.js` is plain JavaScript. While developing, edit `presets/*.
 ---
 
 ## Changelog
+
+### v0.5.2
+
+- **Fix occasional “image pushed off the page” abort on long notes**: the hidden export window was background-throttled (timers/render ~1/s), so Paged.js’s multi-pass reflow lagged behind the image audit and a mid-ref low state tripped the overflow check. The export window now sets `backgroundThrottling: false`, the audit waits until page count / image count / page height stay unchanged for 600 ms, and a failed audit is retried up to 4 times before aborting
+- Verified on the SES colour-card evaluation note (19 pages, 13 images): 5/5 exports succeed, PDF contains all 13 image objects; `dev-test/real-media.js` 48/48 pass
 
 ### v0.5.1
 

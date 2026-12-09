@@ -1064,6 +1064,33 @@ function jxLimit(task, ms, label) {
   })]).finally(function () { clearTimeout(timer); });
 }
 
+/* Paged.js 在字体/图片就绪后仍会二次回流（大文档实测：页数 1→6→10→14→17→19
+   在数百毫秒内推进）；隐藏窗口还有渲染节流。审计必须等到页数/图片数/总高度
+   连续 quietMs 毫秒不变，否则会撞上中间态：图片还在半成品页里，坐标越界，
+   误报“分页图片被挤出页面”。maxMs 兜底返回，交给审计重试。 */
+function jxWaitStable(quietMs, maxMs) {
+  return new Promise(function (resolve) {
+    var start = Date.now();
+    var lastSig = null;
+    var since = Date.now();
+    function sample() {
+      var pages = document.querySelectorAll('.pagedjs_page').length;
+      var imgs = document.querySelectorAll('.pagedjs_page img').length;
+      var holder = document.querySelector('.pagedjs_pages');
+      var height = holder ? Math.round(holder.getBoundingClientRect().height) : 0;
+      var sig = pages + '|' + imgs + '|' + height;
+      if (sig !== lastSig) { lastSig = sig; since = Date.now(); }
+      var quiet = Date.now() - since;
+      if (quiet >= quietMs || Date.now() - start >= maxMs) {
+        resolve({ pages: pages, imgs: imgs, stable: quiet >= quietMs });
+        return;
+      }
+      setTimeout(sample, 100);
+    }
+    sample();
+  });
+}
+
 async function jxDecodeImages(root) {
   var imgs = Array.from(root.querySelectorAll('img[data-jx-image-id]'));
   await Promise.all(imgs.map(async function (img) {
@@ -1191,7 +1218,17 @@ window.addEventListener('DOMContentLoaded', async function () {
     await jxLimit(window.PagedPolyfill.preview(), 120000, '分页');
     await document.fonts.ready;
     await jxLimit(jxDecodeImages(document.querySelector('.pagedjs_pages')), 60000, '分页图片');
-    jxAuditPages();
+    /* 等回流真正静默后再审计；若仍撞上中间态，短暂等待后重试审计。 */
+    await jxLimit(jxWaitStable(600, 30000), 35000, '分页稳定');
+    for (var auditTry = 1; ; auditTry++) {
+      try { jxAuditPages(); break; }
+      catch (auditErr) {
+        if (auditTry >= 4) throw auditErr;
+        await new Promise(function (r) { setTimeout(r, 600); });
+        await jxLimit(jxDecodeImages(document.querySelector('.pagedjs_pages')), 60000, '分页图片');
+        await jxWaitStable(400, 15000);
+      }
+    }
     window.__jxPagedDone = true;
   } catch (e) {
     window.__jxExportError = e.message || String(e);
@@ -1219,6 +1256,9 @@ ${parts.join('\n')}
       show: false,
       width: 1000,
       height: 1400,
+      /* 隐藏窗口默认节流后台渲染与定时器（约 1 次/秒），Paged.js 的二次回流
+         会被拖慢到与审计赛跑：长文档在中间态就被审计，误报“分页图片被挤出页面”。 */
+      webPreferences: { backgroundThrottling: false },
     });
     // 导出窗口的报错转发到主控制台，便于远程排查
     try {

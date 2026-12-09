@@ -3,7 +3,7 @@
 [English](README.md) | **中文**
 
 > **仓库**：https://github.com/JerommeWEI/j-studio-export  
-> **版本**：v0.5.1 · **作者**：[JerommeWEI](https://github.com/JerommeWEI)  
+> **版本**：v0.5.2 · **作者**：[JerommeWEI](https://github.com/JerommeWEI)  
 > **平台**：桌面端 Obsidian（`isDesktopOnly`）
 
 把 Obsidian 笔记一键导出为**正式、可打印、可交付**的 A4 PDF：封面、目录（真实页码）、页眉、页脚页码、优雅分页——而不是内置导出那种「分页破碎、排版走样、没有文档感」的结果。
@@ -104,6 +104,11 @@ kicker: 页眉小字（可选）
 ---
 
 ## 版本记录
+
+### v0.5.2
+
+- **修复长文档偶发误报「图片被挤出页面」**：隐藏导出窗口默认后台节流（定时器/渲染约 1 次/秒），Paged.js 的多轮回流被拖慢，图片审计撞上中间态就误判越界。导出窗口改为 `backgroundThrottling: false`；审计前等页数/图片数/页面高度连续 600ms 不变；审计失败自动重试最多 4 次才中止
+- 实测 SES 色块检测评估页（19 页、13 图）连导 5 次全部成功、PDF 13 个图片对象齐全；`dev-test/real-media.js` 48/48 通过
 
 ### v0.5.1
 
