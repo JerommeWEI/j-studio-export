@@ -265,7 +265,9 @@ function parseGifPositions(value) {
 
 function imageElements(host) {
   return Array.from(host.querySelectorAll('img')).filter((img) =>
-    !img.closest('mjx-container, .MathJax, .callout-icon, .svg-icon, .icon, button')
+    !img.closest('mjx-container, .MathJax, .callout-icon, .svg-icon, .icon, button') &&
+    !((typeof img.className === 'string' && /\b(?:emoji|emojione)\b/.test(img.className)) ||
+      /twemoji|emojione/i.test(img.getAttribute('src') || ''))
   );
 }
 
@@ -662,6 +664,14 @@ module.exports = class JStudioExportPlugin extends Plugin {
         file.path,
         component
       );
+
+      /* emoji 会被插件渲染成远程 twemoji 图片（cdn.jsdelivr.net）。它们不是正文
+         图片：混进图片清单后，分页审计会把表格里被挪动的 emoji 当“图片被挤出
+         页面”而中止导出，且远程 URL 还会引入网络依赖。按 Obsidian 自家导出
+         的做法，在导出副本里把它们还原成文字（alt 即 emoji 字符）。 */
+      host.querySelectorAll('img.emoji, img.emojione, img[src*="twemoji"], img[src*="emojione"]').forEach((img) => {
+        img.replaceWith(document.createTextNode(img.getAttribute('alt') || ''));
+      });
 
       const embeds = (this.app.metadataCache.getFileCache(file)?.embeds || [])
         .filter((e) => /\.(?:png|jpe?g|gif|webp|svg|bmp|avif|tiff?)(?:$|[?#])/i.test(e.link));

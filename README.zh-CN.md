@@ -3,7 +3,7 @@
 [English](README.md) | **中文**
 
 > **仓库**：https://github.com/JerommeWEI/j-studio-export  
-> **版本**：v0.5.2 · **作者**：[JerommeWEI](https://github.com/JerommeWEI)  
+> **版本**：v0.5.3 · **作者**：[JerommeWEI](https://github.com/JerommeWEI)  
 > **平台**：桌面端 Obsidian（`isDesktopOnly`）
 
 把 Obsidian 笔记一键导出为**正式、可打印、可交付**的 A4 PDF：封面、目录（真实页码）、页眉、页脚页码、优雅分页——而不是内置导出那种「分页破碎、排版走样、没有文档感」的结果。
@@ -104,6 +104,11 @@ kicker: 页眉小字（可选）
 ---
 
 ## 版本记录
+
+### v0.5.3
+
+- **修复含 emoji 的笔记导出中断**：Obsidian 会把正文 emoji 渲染成远程 twemoji 图片（`cdn.jsdelivr.net`），此前被当成正文图片进入清单并参与审计——表格里的 emoji 被分页挪出页面就会以「图片被挤出页面」中止导出，报错里的「图片名」其实是个 emoji。现在导出副本会把 emoji 图片还原为文字（与 Obsidian 自家导出做法一致），`imageElements()` 也兜底排除 emoji 来源图片
+- 真仓库完整镜像（41 插件 + 主题 + 全部 snippets）实测：清单从 22 项（含 9 个 emoji）回到真实 13 张图，三种预设全部导出成功；`dev-test/real-media.js` 48/48 通过
 
 ### v0.5.2
 

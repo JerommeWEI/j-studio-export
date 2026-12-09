@@ -3,7 +3,7 @@
 **English** | [中文](README.zh-CN.md)
 
 > **Repository**: https://github.com/JerommeWEI/j-studio-export  
-> **Version**: v0.5.2 · **Author**: [JerommeWEI](https://github.com/JerommeWEI)  
+> **Version**: v0.5.3 · **Author**: [JerommeWEI](https://github.com/JerommeWEI)  
 > **Platform**: Desktop Obsidian (`isDesktopOnly`)
 
 Export any Obsidian note as a **formal, printable, deliverable** A4 PDF — with cover, table of contents (real page numbers), running headers, footer page numbers, and elegant pagination. Not the built-in export that breaks pages, warps styles, and feels unfinished.
@@ -104,6 +104,11 @@ No build step: `main.js` is plain JavaScript. While developing, edit `presets/*.
 ---
 
 ## Changelog
+
+### v0.5.3
+
+- **Fix export aborts on notes containing emoji**: Obsidian renders body emoji as remote twemoji images (`cdn.jsdelivr.net`). They were treated as content images — entered the image manifest, were audited as figures, and a table cell emoji pushed off the page aborted the export with a “pushed off the page” error whose “file name” was actually an emoji. The export copy now converts emoji images back to text (same approach as Obsidian’s own export), and `imageElements()` excludes `img.emoji` / `img.emojione` / twemoji sources from the manifest and audit
+- Verified on a full mirror of the real vault (41 plugins + theme + all snippets): manifest drops from 22 entries (9 emoji) to the 13 real figures; all three presets export successfully; `dev-test/real-media.js` 48/48 pass
 
 ### v0.5.2
 
